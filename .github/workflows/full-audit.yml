@@ -1,0 +1,24 @@
+name: Full sigma3 minimum audit
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    name: Reproduce shard ${{ matrix.shard }} of 16
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Replay each assigned band twice and check its exact triples
+        env:
+          SHARD_INDEX: ${{ matrix.shard }}
+        run: python3 -I -B verify.py --full --shards 16 --shard "$SHARD_INDEX"
